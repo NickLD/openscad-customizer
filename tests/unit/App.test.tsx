@@ -28,7 +28,7 @@ describe('App', () => {
 
   it('shows featured models as cards linking to the customizer', () => {
     render(<App ctl={ctl()} />);
-    const card = screen.getByTestId('featured-card');
+    const [card] = screen.getAllByTestId('featured-card');
     expect(card.textContent).toContain('Split Cable Gland');
     expect(card.querySelector('a.button')!.getAttribute('href')).toBe('#/gh/NickLD/split-cable-gland/cable_gland.scad');
     expect(card.querySelector('img')!.getAttribute('src')).toBe('https://cdn.jsdelivr.net/gh/NickLD/split-cable-gland/showcase/img/01_hero.png');

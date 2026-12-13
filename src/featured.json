@@ -6,5 +6,13 @@
     "title": "Split Cable Gland",
     "description": "Threaded pass-through you can close around cables that already have connectors. 1–8 cables, any diameters.",
     "thumbnail": "showcase/img/01_hero.png"
+  },
+  {
+    "owner": "NickLD",
+    "repo": "square-bar-collet",
+    "path": "square_bar_collet.scad",
+    "title": "Square Bar Collet",
+    "description": "Holds square bar centred in a 3-jaw lathe chuck. Any bar size in mm or inches; body, slots and grip length all adjustable.",
+    "thumbnail": "showcase/img/hero.png"
   }
 ]
