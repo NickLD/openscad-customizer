@@ -45,22 +45,35 @@ describe('ParamForm', () => {
     expect(onChange).toHaveBeenCalledWith('taper', true);
     fireEvent.input(screen.getByLabelText('label'), { target: { value: 'yo' } });
     expect(onChange).toHaveBeenCalledWith('label', 'yo');
-    fireEvent.change(screen.getByLabelText('offset[1]'), { target: { value: '5' } });
+    fireEvent.input(screen.getByLabelText('offset[1]'), { target: { value: '5' } });
     expect(onChange).toHaveBeenCalledWith('offset', [1, 5]);
   });
 
   it('rounds the slider companion number box to the step', () => {
     const { onChange } = setup();
-    fireEvent.change(screen.getByLabelText('clearance value'), { target: { value: '0.30000000000000004' } });
+    fireEvent.input(screen.getByLabelText('clearance value'), { target: { value: '0.30000000000000004' } });
     expect(onChange).toHaveBeenCalledWith('clearance', 0.3);
   });
 
-  it('ignores cleared vector boxes and commits typed vector values on change', () => {
+  it('ignores cleared vector boxes and emits typed vector values', () => {
     const { onChange } = setup();
-    fireEvent.change(screen.getByLabelText('offset[0]'), { target: { value: '' } });
+    fireEvent.input(screen.getByLabelText('offset[0]'), { target: { value: '' } });
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('offset[0]'), { target: { value: '-2.5' } });
+    fireEvent.input(screen.getByLabelText('offset[0]'), { target: { value: '-2.5' } });
     expect(onChange).toHaveBeenCalledWith('offset', [-2.5, 2]);
+  });
+
+  it('keeps what is being typed in a number box until it loses focus', () => {
+    const onChange = vi.fn();
+    const props = { groups: toGroups(params), defaults, onChange, onReset: vi.fn() };
+    const { rerender } = render(<ParamForm {...props} values={defaults} />);
+    const box = screen.getByLabelText('clearance value') as HTMLInputElement;
+    fireEvent.input(box, { target: { value: '0.30000000000000004' } });
+    expect(onChange).toHaveBeenCalledWith('clearance', 0.3);
+    rerender(<ParamForm {...props} values={{ ...defaults, clearance: 0.3 }} />); // parent echoes the rounded value
+    expect(box.value).toBe('0.30000000000000004'); // not overwritten mid-edit (that moved the caret)
+    fireEvent.blur(box);
+    expect(box.value).toBe('0.3');
   });
 
   it('marks modified values and resets them', () => {

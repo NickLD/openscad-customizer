@@ -13,6 +13,17 @@ type Props = {
 
 const pretty = (name: string) => name.replace(/_/g, ' ');
 
+// Shows what the user typed while the box has focus. preact/compat turns onChange into onInput, so writing
+// the parsed value back mid-edit ("24." -> 24) would reset the caret and eat the decimal point.
+function NumberBox({ label, value, step, min, max, onValue }: { label: string; value: number; step?: number; min?: number; max?: number; onValue(raw: string): void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input type="number" aria-label={label} min={min} max={max} step={step ?? 'any'} value={draft ?? value}
+      onInput={(e) => { setDraft(e.currentTarget.value); onValue(e.currentTarget.value); }}
+      onBlur={() => setDraft(null)} />
+  );
+}
+
 function Field({ control, value, modified, onChange, onReset }: { control: Control; value: ParamValue; modified: boolean; onChange(v: ParamValue): void; onReset(): void }) {
   const p = control.param;
   const num = (raw: string) => {
@@ -25,12 +36,12 @@ function Field({ control, value, modified, onChange, onReset }: { control: Contr
       input = (
         <div class="slider">
           <input type="range" aria-label={p.name} min={p.min} max={p.max} step={p.step ?? 'any'} value={value as number} onInput={(e) => num(e.currentTarget.value)} />
-          <input type="number" aria-label={`${p.name} value`} min={p.min} max={p.max} step={p.step ?? 'any'} value={value as number} onChange={(e) => num(e.currentTarget.value)} />
+          <NumberBox label={`${p.name} value`} min={p.min} max={p.max} step={p.step} value={value as number} onValue={num} />
         </div>
       );
       break;
     case 'number':
-      input = <input type="number" aria-label={p.name} step={p.step ?? 'any'} value={value as number} onChange={(e) => num(e.currentTarget.value)} />;
+      input = <NumberBox label={p.name} step={p.step} value={value as number} onValue={num} />;
       break;
     case 'dropdown': {
       const opts = p.options!;
@@ -52,9 +63,8 @@ function Field({ control, value, modified, onChange, onReset }: { control: Contr
       input = (
         <div class="vector">
           {arr.map((x, i) => (
-            <input key={i} type="number" aria-label={`${p.name}[${i}]`} step={p.step ?? 'any'} value={x}
-              onChange={(e) => {
-                const raw = e.currentTarget.value;
+            <NumberBox key={i} label={`${p.name}[${i}]`} step={p.step} value={x}
+              onValue={(raw) => {
                 const n = Number(raw);
                 if (raw.trim() !== '' && Number.isFinite(n)) onChange(arr.map((y, j) => (j === i ? roundToStep(n, p.step) : y)));
               }} />
